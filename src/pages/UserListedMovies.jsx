@@ -1,4 +1,3 @@
-import axios from "axios";
 import { onAuthStateChanged } from "firebase/auth";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -18,54 +17,47 @@ export default function UserListedMovies() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [email, setEmail] = useState("");
 
-  // Search States
   const [searchTerm, setSearchTerm] = useState("");
   const [inputValue, setInputValue] = useState("");
 
-  // Firebase Auth
+  // AUTH
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(
-      firebaseAuth,
-      (currentUser) => {
-        if (currentUser) {
-          setEmail(currentUser.email);
-        } else {
-          navigate("/login");
-        }
+    const unsubscribe = onAuthStateChanged(firebaseAuth, (currentUser) => {
+      if (currentUser) {
+        setEmail(currentUser.email);
+      } else {
+        navigate("/login");
       }
-    );
+    });
 
     return () => unsubscribe();
   }, [navigate]);
 
-  // Fetch Movies
+  // FETCH LIKED MOVIES
   useEffect(() => {
     if (email) {
       dispatch(getUsersLikedMovies(email));
     }
   }, [dispatch, email]);
 
-  // Scroll Effect
+  // SCROLL
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.pageYOffset !== 0);
     };
 
     window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Search Function
+  // SEARCH
   const handleSearch = () => {
     setSearchTerm(inputValue);
   };
 
-  // Filter Movies
+  // FILTER SAFE VERSION
   const filteredMovies = movies.filter((movie) =>
-    movie.name?.toLowerCase().includes(searchTerm.toLowerCase())
+    (movie?.name || "").toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -90,17 +82,11 @@ export default function UserListedMovies() {
 
         <div className="grid flex">
           {filteredMovies.length > 0 ? (
-            filteredMovies.map((movie, index) => {
-              return (
-                <div className="movie-card" key={movie.id || index}>
-                  <Card
-                    movieData={movie}
-                    index={index}
-                    isLiked={true}
-                  />
-                </div>
-              );
-            })
+            filteredMovies.map((movie, index) => (
+              <div className="movie-card" key={movie.id || index}>
+                <Card movieData={movie} index={index} isLiked={true} />
+              </div>
+            ))
           ) : (
             <h2>No Movies Found</h2>
           )}
@@ -150,7 +136,6 @@ const Container = styled.div`
     color: white;
     cursor: pointer;
     font-weight: bold;
-    transition: 0.3s ease;
   }
 
   .search-btn:hover {
