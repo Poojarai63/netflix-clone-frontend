@@ -1,25 +1,35 @@
-import logo from './logo.svg';
-import './App.css';
+import React from "react";
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 
-function App() {
+import Login from "./pages/Login";
+import MoviePage from "./pages/Movies";
+import Netflix from "./pages/Netflix";
+import Player from "./pages/Player";
+import Signup from "./pages/Signup";
+import TVShows from "./pages/TVShows";
+import UserListedMovies from "./pages/UserListedMovies";
+
+export default function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <BrowserRouter>
+      <Routes>
+
+        {/* Auth Routes */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+
+        {/* Main Routes */}
+        <Route path="/" element={<Netflix />} />
+        <Route path="/movies" element={<MoviePage />} />
+        <Route path="/tv" element={<TVShows />} />
+        <Route path="/player" element={<Player />} />
+        <Route path="/new" element={<Player />} />
+        <Route path="/mylist" element={<UserListedMovies />} />
+
+        {/* Invalid Route Redirect */}
+        <Route path="*" element={<Navigate to="/" />} />
+
+      </Routes>
+    </BrowserRouter>
   );
 }
-
-export default App;
